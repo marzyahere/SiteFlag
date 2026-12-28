@@ -9,14 +9,13 @@ async function showLocation() {
         domainText.textContent = "Not a website";
         return;
     }
-    const locationText = document.getElementById("location");
-    const ipText = document.getElementById("ip");
 
     if (url.protocol !== "http:" && url.protocol !== "https:") {
         domainText.textContent = "Not a website";
         return;
     }
 
+    const locationText = document.getElementById("location");
     domainText.textContent = url.hostname;
     locationText.textContent = "Looking up...";
 
@@ -31,16 +30,19 @@ async function showLocation() {
             return;
         }
 
-        locationText.textContent = `IP location (approx.): ${data.country}`;
-        ipText.textContent = `IP: ${data.ip}`;
+        locationText.textContent = data.countryCode
+            ? `${data.country} (${data.countryCode})`
+            : data.country;
+        document.getElementById("ip").textContent = `IP: ${data.ip}`;
+        document.getElementById("provider").textContent = `Provider: ${data.provider}`;
+
         if (data.countryCode) {
             const flag = document.getElementById("flag");
-            flag.src = `https://flagcdn.com/w40/${data.countryCode.toLowerCase()}.png`;
+            flag.src = `https://flagcdn.com/w80/${data.countryCode.toLowerCase()}.png`;
             flag.alt = `Flag of ${data.country}`;
             flag.hidden = false;
         }
-    }
-    catch (error) {
+    } catch (error) {
         locationText.textContent = "Cannot reach the server";
     }
 }

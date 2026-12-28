@@ -1,4 +1,4 @@
-# Country Extension
+# SiteFlag
 
 A Chrome extension with a Node.js and Express backend. It shows the approximate IP location of the current website, with a flag and IP address.
 
