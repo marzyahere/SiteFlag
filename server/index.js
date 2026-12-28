@@ -1,9 +1,22 @@
 const express = require("express");
 const dns = require("dns").promises;
+const { BlockList } = require("net");
 
 const app = express();
-const PORT = 8000;
+const PORT = process.env.PORT || 8000;
 const countryNames = new Intl.DisplayNames(["en"], { type: "region" });
+
+const privateIps = new BlockList();
+privateIps.addSubnet("0.0.0.0", 8);
+privateIps.addSubnet("10.0.0.0", 8);
+privateIps.addSubnet("100.64.0.0", 10);
+privateIps.addSubnet("127.0.0.0", 8);
+privateIps.addSubnet("169.254.0.0", 16);
+privateIps.addSubnet("172.16.0.0", 12);
+privateIps.addSubnet("192.168.0.0", 16);
+
+let requestCount = 0;
+setInterval(() => (requestCount = 0), 60 * 1000);
 
 async function getJson(url) {
   const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
@@ -26,7 +39,12 @@ async function useIpwho(ip) {
 }
 
 async function useCountryIs(ip) {
-  const data = await getJson(`https://api.country.is/${ip}`);
+  let data = {};
+  try {
+    data = await getJson(`https://api.country.is/${ip}`);
+  } catch (error) {
+    if (error.message !== "API status 404") throw error;
+  }
   return {
     countryCode: data.country || null,
     country: data.country ? countryNames.of(data.country) : "Unknown",
@@ -39,6 +57,11 @@ app.get("/", (req, res) => {
 });
 
 app.get("/lookup", async (req, res) => {
+  requestCount++;
+  if (requestCount > 30) {
+    return res.status(429).json({ error: "Too many requests. Try again soon." });
+  }
+
   const domain = req.query.domain;
 
   if (!domain) {
@@ -51,6 +74,10 @@ app.get("/lookup", async (req, res) => {
     ip = result.address;
   } catch (error) {
     return res.status(404).json({ error: "Domain not found" });
+  }
+
+  if (privateIps.check(ip)) {
+    return res.status(400).json({ error: "Private address" });
   }
 
   try {
