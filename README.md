@@ -1,39 +1,42 @@
 # SiteFlag
 
-A Chrome extension with a Node.js and Express backend. It shows the approximate IP location of the current website, with a flag, IP address and provider. The toolbar icon also changes to the country's flag.
+A Chrome extension that shows the approximate IP location of the website you are visiting, with a country flag and network provider.
+
+## How it works
+
+1. The extension reads the domain of the current tab.
+2. It sends the domain to the SiteFlag server, hosted on Render.
+3. The server finds the IP address with a DNS lookup.
+4. It asks IPinfo for the country and provider. If that fails, it uses country.is for the country only.
+5. The extension shows the result and a flag.
 
 ## Tech used
-HTML, CSS, JavaScript, Node.js, Express, [ipwho.is](https://ipwho.is) API, [country.is](https://country.is) API (backup), [flagcdn](https://flagcdn.com) flags
 
-## How to run
+JavaScript, HTML, CSS, Chrome Extension (Manifest V3), Node.js, Express, [IPinfo Lite](https://ipinfo.io), [country.is](https://country.is), [flagcdn](https://flagcdn.com), Render
 
-You need [Node.js](https://nodejs.org) 18 or newer, Git, and Chrome or Brave.
+## How to use
 
-1. Clone the project:
-   ```
-   git clone https://github.com/marzyahere/country-extension.git
-   ```
-2. Install and start the server:
-   ```
-   cd country-extension/server
-   npm install
-   node index.js
-   ```
-3. Open `chrome://extensions` (or `brave://extensions`).
-4. Turn on **Developer mode**.
-5. Click **Load unpacked** and select the `extension` folder.
-6. Open a website and click the extension icon.
+You need Chrome or Brave. You do not need to run a server.
 
-Keep the server running while you use it.
+1. Download the project: `git clone https://github.com/marzyahere/SiteFlag.git`
+2. Open `chrome://extensions` (or `brave://extensions`).
+3. Turn on **Developer mode**.
+4. Click **Load unpacked** and select the `extension` folder.
+5. Open a website and click the SiteFlag icon.
+
+The free server sleeps when idle, so the first lookup can take about a minute. If it fails, try again.
 
 ## Privacy
-- While the extension is on, it checks websites automatically when they load, even if you don't click the icon.
-- The website's domain goes to your local server.
-- The server sends the website's IP address to ipwho.is, or to country.is if that fails.
-- Flag images are loaded from flagcdn.com.
+
+The extension looks up every website page you load, to update the toolbar flag. It sends the domain name (not the full address) to the SiteFlag server. The server sends the IP address to IPinfo or country.is. Flag images load from flagcdn.
 
 ## Limitations
+
 - The location is approximate. It is not the company's country.
-- Some sites use a CDN, so results can vary or show "Unknown".
-- The provider shows "Unknown" when the backup API is used.
-- The server does its own DNS lookup, so the IP may differ from the browser's.
+- The DNS lookup runs on the server, so the IP may differ from the one your browser uses.
+- Sites behind a CDN can show different locations.
+- The server allows 30 lookups per minute, shared by all users.
+
+## Credits
+
+IP address data is powered by [IPinfo](https://ipinfo.io).
