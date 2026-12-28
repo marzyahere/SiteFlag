@@ -26,15 +26,13 @@ async function getJson(url) {
   return response.json();
 }
 
-async function useIpwho(ip) {
-  const data = await getJson(`https://ipwho.is/${ip}`);
-  if (!data.success) {
-    throw new Error(data.message);
-  }
+async function useIpinfo(ip) {
+  const token = process.env.IPINFO_TOKEN;
+  const data = await getJson(`https://api.ipinfo.io/lite/${ip}?token=${token}`);
   return {
     countryCode: data.country_code || null,
     country: data.country || "Unknown",
-    provider: data.connection?.isp || "Unknown",
+    provider: data.as_name || "Unknown",
   };
 }
 
@@ -83,13 +81,14 @@ app.get("/lookup", async (req, res) => {
   try {
     let info;
     try {
-      info = await useIpwho(ip);
+      info = await useIpinfo(ip);
     } catch (error) {
-      console.log("ipwho.is failed:", error.message);
+      console.log("IPinfo failed:", error.message);
       info = await useCountryIs(ip);
     }
     res.json({ domain: domain, ip: ip, ...info });
-  } catch (error) {
+  }
+  catch (error) {
     console.log(domain, ip, error.message);
     res.status(502).json({ error: "Could not find the country" });
   }

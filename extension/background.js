@@ -8,7 +8,7 @@ async function updateIcon(tabId, address) {
     let code = cache.get(url.hostname);
     if (!code) {
       const response = await fetch(
-        `http://localhost:8000/lookup?domain=${encodeURIComponent(url.hostname)}`
+        `https://siteflag.onrender.com/lookup?domain=${encodeURIComponent(url.hostname)}`
       );
       const data = await response.json();
       code = data.countryCode;
