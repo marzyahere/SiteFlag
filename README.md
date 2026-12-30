@@ -1,6 +1,6 @@
 # SiteFlag
 
-A Chrome extension that shows the approximate IP location of the website you are visiting, with a country flag and network provider.
+A browser extension that shows the approximate IP location of the website you are visiting, with a country flag and network provider. Tested in Chrome and Brave.
 
 ## How it works
 
@@ -12,7 +12,7 @@ A Chrome extension that shows the approximate IP location of the website you are
 
 ## Tech used
 
-JavaScript, HTML, CSS, Chrome Extension (Manifest V3), Node.js, Express, [IPinfo Lite](https://ipinfo.io), [country.is](https://country.is), [flagcdn](https://flagcdn.com), Render
+JavaScript, HTML, CSS, Browser Extension (Manifest V3), Node.js, Express, [IPinfo Lite](https://ipinfo.io), [country.is](https://country.is), [flagcdn](https://flagcdn.com), Render
 
 ## How to use
 
